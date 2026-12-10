@@ -87,6 +87,7 @@ textarea{resize:vertical}
 .bar .in{max-width:820px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bar .st{flex:1;font-size:14px;color:var(--mute);min-width:8em}
 .bar .st b{color:var(--ink)}
+@media(max-width:560px){.bar .st{flex-basis:100%;min-width:0}.bar .in button{flex:1;padding-left:6px;padding-right:6px}}
 .paperwrap{overflow:hidden}
 .paper{background:#fff;color:#111;width:720px;padding:28px 30px;box-shadow:0 6px 20px #0002;font-family:"Noto Serif TC","DFKai-SB","BiauKai",serif;font-size:14px;line-height:1.4}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--k);color:var(--y);padding:10px 18px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;max-width:90vw}
@@ -114,6 +115,7 @@ textarea{resize:vertical}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .x{width:44px;padding:0;font-size:22px;line-height:1}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#v-ask:not([hidden]){display:grid;place-items:center;z-index:30}
 @media(max-width:700px){.modal{padding:0 0 100px;background:var(--bg)}.modal .panel{border-radius:0;padding:12px 14px;box-shadow:none}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff}.top,.note,#v-forms,#v-list,#v-edit,.bar,.toast,#v-prev .row,#v-prev .chk,#v-prev .sub{display:none!important}main{padding:0;max-width:none}#v-prev{display:block!important;position:static;background:none;padding:0;overflow:visible}#v-prev .panel{padding:0;background:none;box-shadow:none;max-width:none}.paperwrap{overflow:visible}.paper{box-shadow:none;width:auto!important;zoom:1!important;padding:0;font-family:"DFKai-SB","BiauKai","標楷體","Noto Serif TC",serif}.paper hr{border:0;break-after:page;page-break-after:always;margin:0}}
 @media(max-width:700px){.fr.hd{display:none}.fr .em{display:none!important}.fr{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.fr .fno{grid-column:1}.fr .nm{grid-column:1;min-height:0}.fr .lc,.fr .dt,.fr .sx{grid-column:1;display:inline}.fr .go{grid-column:2;grid-row:1/6;flex-direction:column}}
@@ -123,6 +125,7 @@ textarea{resize:vertical}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:560px){.pick,.meta{grid-template-columns:minmax(0,1fr)}.ih{grid-template-columns:minmax(0,1fr)}.seg button{flex:1;width:auto}}
 </style>
+<style>#v-ask{background:rgba(0,0,0,.5)!important;padding:16px!important}#v-ask .panel{max-width:380px;width:100%;border-radius:14px!important;padding:18px!important}</style>
 <style id="pcss"></style>
 </head>
 <body>
@@ -178,9 +181,13 @@ textarea{resize:vertical}
 </main>
 <div class="bar" id="bar" hidden><div class="in">
   <span class="st" id="st"></span>
+  <button type="button" id="b-back">← 返回</button>
   <button type="button" id="b-prev">預覽／列印</button>
   <button type="button" class="pri" id="b-save">儲存</button>
 </div></div>
+<section id="v-ask" class="modal" hidden><div class="panel">
+  <h2 style="margin:0 0 6px">還沒儲存</h2><p class="sub">這份檢查表有修改還沒儲存，要怎麼做？</p>
+  <div style="display:grid;gap:8px"><button type="button" class="pri" id="ask-save">儲存後返回</button><button type="button" class="dan" id="ask-drop">不儲存，直接返回</button><button type="button" id="ask-stay">繼續填寫</button></div></div></section>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -748,21 +755,28 @@ ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
     delete rec.d['r'+(base+n-1)];delete rec.d['r'+(base+n-1)+'x'];delete rec.ph[base+n-1];rec.x.splice(xi,1);touch();renderEdit();return}
   if(b.id==='addx'){rec.x.push({it:'',sd:''});touch();renderEdit();const last=$('#it'+(items(rec).length-1));last?.scrollIntoView({block:'center'});last?.querySelector('input')?.focus();return}
   if(b.id==='allok'){let n=0;items(rec).forEach((x,i)=>{if(!rec.d['r'+i]){rec.d['r'+i]='ok';n++}});touch();renderEdit();toast(n?`已將 ${n} 項設為合格`:'沒有未填項目');return}
-  if(b.id==='back'){leave(()=>show(base));return}
+  if(b.id==='back'){goBack();return}
   if(b.id==='clear'){if(b.dataset.arm){rec.d={date:rec.d.date||today(),ct:rec.d.ct||CT_DEFAULT};rec.ph={};rec.x=[];touch();renderEdit();toast('已清空，按儲存才會生效');return}
     b.dataset.arm=1;b.textContent='再按一次確認清空';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='清空重填'}},3000);return}
   if(b.id==='del'){if(b.dataset.arm){try{await delRec(rec);dirty=false;LS.set('sc-draft',null);toast('已刪除');show(base==='list'&&!listFor(P0,F0).length?'forms':base)}catch(err){toast('刪除失敗，可能沒有權限')}return}
     b.dataset.arm=1;b.textContent='再按一次確認刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='刪除這份檢查表'}},3000)}});
-$('#b-save').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='儲存中…';if(GAS&&Object.values(rec.ph||{}).flat().some(x=>String(x.url).startsWith('data:')))b.textContent='上傳照片中…';
-  try{if(!EMB&&rec.d.emp!=null){rec.d.emp=String(rec.d.emp).trim().toUpperCase();LS.set('sc-emp',rec.d.emp)}const how=await saveRec(rec);dirty=false;LS.set('sc-draft',null);stat();toast(toast2||(how==='cloud'?'已儲存到雲端，內勤看得到':how==='pending'?'沒有網路，已先存在手機，連上網路會自動上傳':online?'已儲存，同事都看得到':'已儲存在這台裝置'));toast2='';if(!online)merge();selects();if(base==='list')renderList();else renderForms()}
+async function doSave(){const b=$('#b-save');let ok=false;b.disabled=true;b.textContent='儲存中…';if(GAS&&Object.values(rec.ph||{}).flat().some(x=>String(x.url).startsWith('data:')))b.textContent='上傳照片中…';
+  try{if(!EMB&&rec.d.emp!=null){rec.d.emp=String(rec.d.emp).trim().toUpperCase();LS.set('sc-emp',rec.d.emp)}const how=await saveRec(rec);dirty=false;LS.set('sc-draft',null);stat();toast(toast2||(how==='cloud'?'已儲存到雲端，內勤看得到':how==='pending'?'沒有網路，已先存在手機，連上網路會自動上傳':online?'已儲存，同事都看得到':'已儲存在這台裝置'));toast2='';ok=true;if(!online)merge();selects();if(base==='list')renderList();else renderForms()}
   catch(err){toast(err?.code==='quota_exceeded'?'儲存失敗：資料空間已滿':'儲存失敗，可能沒有填寫權限');}
-  b.disabled=false;b.textContent='儲存'});
+  b.disabled=false;b.textContent='儲存';return ok}
+$('#b-save').addEventListener('click',()=>doSave());
+const askBox=on=>{$('#v-ask').hidden=!on};
+function goBack(){if(view!=='edit')return;if(!dirty){show(base);return}askBox(true)}
+$('#b-back').addEventListener('click',goBack);
+$('#ask-stay').addEventListener('click',()=>askBox(false));
+$('#ask-drop').addEventListener('click',()=>{askBox(false);dirty=false;LS.set('sc-draft',null);show(base)});
+$('#ask-save').addEventListener('click',async()=>{askBox(false);if(await doSave())show(base)});
 function paintPrev(){blankMode=false;const wp=$('#wph').checked?photosPage(P0,F0,rec,a=>a.url):[];$('#paper').innerHTML=sheet(P0,F0,rec)+wp.map(x=>`<hr style="margin:24px 0">`+x).join('');fit()}
 function fit(){const pw=$('#paper'),w=pw.parentElement.clientWidth;pw.style.zoom=Math.min(1,w/720)}
 addEventListener('resize',()=>{if(view==='prev')fit()});
 $('#wph').addEventListener('change',paintPrev);
 $('#b-prev').addEventListener('click',()=>{$('#wph').checked=Object.values(rec.ph||{}).some(x=>x&&x.length);show('prev');paintPrev()});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#v-me').hidden){if(ME){$('#v-me').hidden=true;document.body.style.overflow=''}return}if(!$('#v-np').hidden){closeNP();return}if(view==='prev')$('#back-edit').click();else if(view==='edit')$('#back').click()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#v-ask').hidden){askBox(false);return}if(!$('#v-me').hidden){if(ME){$('#v-me').hidden=true;document.body.style.overflow=''}return}if(!$('#v-np').hidden){closeNP();return}if(view==='prev')$('#back-edit').click();else if(view==='edit')$('#back').click()});
 $('#back-edit').addEventListener('click',()=>{if(blankMode){blankMode=false;show(base)}else if(view==='prev')show('edit')});
 
 /* ---------- new project ---------- */
