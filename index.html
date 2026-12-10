@@ -508,6 +508,7 @@ rebuild();
 /* ---------- state ---------- */
 let P0=PROJ[0],F0=P0.forms[0],view='forms',base='forms',rec=null,dirty=false;
 const EMB=!!(window.claude&&window.claude.use);
+const ADMIN=EMB||/[?&]admin\b/.test(location.search);
 let db=null,assets=null,user=null,dl=null,uid=null,recs=[],online=false,names={};
 let ME=null;if(!EMB){ME=LS.get('sc-dev',null);if(!ME||!ME.code){ME={code:'D'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:''};LS.set('sc-dev',ME)}}
 {const at=LS.get('sc-at',null);const h=location.hash.slice(1).split('-');const a=h[0]?h:at||[];
@@ -624,7 +625,7 @@ async function delRec(r){if(!r.id)return;if(online){await db.collection('records
 /* ---------- selects + list ---------- */
 const selP=$('#sel-p');
 function selects(){if(!PROJ.includes(P0)){P0=PROJ.find(x=>x.id===P0.id)||PROJ[0];F0=P0.forms.find(x=>x.id===F0.id)||P0.forms[0]}
-  selP.innerHTML=PROJ.map(x=>`<option value="${x.id}">${esc(x.full)}</option>`).join('')+'<option value="__new">＋ 新增工程…</option>';selP.value=P0.id;$('#delp').hidden=!P0.custom;
+  selP.innerHTML=PROJ.map(x=>`<option value="${x.id}">${esc(x.full)}</option>`).join('')+'<option value="__new">＋ 新增工程…</option>';selP.value=P0.id;$('#delp').hidden=!P0.custom||!ADMIN;
   const L=recs.filter(r=>r.p===P0.id&&(!mineOnly()||isMine(r))),ng=L.filter(r=>tally(r).ng).length;
   $('#pc').innerHTML=`<span><b>${P0.forms.length}</b> 張表</span><span><b>${L.length}</b> 份紀錄</span>${ng?`<span><b>${ng}</b> 份有缺失</span>`:''}`}
 function renderForms(){$('#fm-title').textContent=`${P0.full}　自主檢查表（${P0.forms.length}）`;
@@ -687,7 +688,7 @@ function renderEdit(){const d=rec.d,f=F0;
     <div style="margin-top:10px">${sigBox('gfx','複查人員簽名')}</div></div>
   <div class="card"><b>備註</b><ol class="notes">${f.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>
   <div class="card meta">${sigBox('gsa','工地主任（工地負責人）')}${sigBox('gsb','現場工程師（檢查人員）')}</div>
-  <div class="row" style="justify-content:flex-end"><button type="button" id="clear">清空重填</button>${rec.id?`<button type="button" class="dan" id="del">刪除這份檢查表</button>`:''}</div>`;
+  <div class="row" style="justify-content:flex-end"><button type="button" id="clear">清空重填</button>${rec.id&&ADMIN?`<button type="button" class="dan" id="del">刪除這份檢查表</button>`:''}</div>`;
   initSigs();stat()}
 function stat(){if(!rec)return;const t=tally(rec);$('#st').innerHTML=`已填 <b>${t.done}/${t.n}</b>${t.ng?`　<span style="color:var(--ng)">╳ ${t.ng}</span>`:''}${dirty?'　<b style="color:var(--ng)">未儲存</b>':''}`}
 function touch(){dirty=true;stat();LS.set('sc-draft',{p:P0.id,f:F0.id,rec})}
