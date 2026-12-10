@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工地自主檢查</title>
-<meta name="claude:search" content="給工地同事用手機填寫的施工自主檢查表：先選工程，再選分項檢查表，逐項勾選 ○ ╳ ／、填寫實際檢查情形並拍照上傳，儲存後大家都看得到紀錄。可預覽成紙本格式並下載列印檔或空白表。像工地用的數位檢查表單與巡檢紀錄。">
+<meta name="description" content="嘉大興營造 施工自主檢查表：選工程、填表、拍照上傳、列印。">
+<meta property="og:title" content="工地自主檢查">
+<meta property="og:description" content="嘉大興營造 施工自主檢查表：選工程、填表、拍照上傳、列印。">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -823,7 +826,7 @@ $('#blank').addEventListener('click',()=>{if(EMB&&dl)return give(`${P0.s}_${F0.t
 
 /* ---------- boot ---------- */
 /* 自動更新：網站換新版時，同事的手機會自己載入新版 */
-const VER='1212-01';
+const VER='1212-02';
 async function checkVer(){if(!/^https?:/.test(location.protocol)||view==='edit'||view==='prev'||dirty)return;
   try{const t=await (await fetch(location.pathname+location.search,{cache:'reload'})).text();const m=t.match(/const VER='([^']+)'/);
     if(m&&m[1]!==VER){toast('有新版本，更新中…');setTimeout(()=>location.reload(),600)}}catch(e){}}
