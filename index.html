@@ -146,6 +146,7 @@ textarea{resize:vertical}
     <div class="tools"><button type="button" class="dan" id="delp" hidden>刪除這個工程</button></div>
     <div class="tools"><button type="button" id="sync" hidden>↻ 重新整理</button></div>
     <div class="tools" id="bk" hidden><button type="button" id="exp">匯出備份</button><label class="cam" style="color:var(--ink);border-style:solid">匯入備份<input type="file" accept=".json,application/json" id="imp"></label></div>
+    <p class="sub" id="ver" style="margin-top:18px;font-size:12px"></p>
     <details class="card" id="cf" hidden style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">雲端設定（管理者用）</summary>
       <p class="sub" style="margin-top:8px">貼上 Google Apps Script 的網頁應用程式網址和通關碼，所有人的紀錄就會存到同一份 Google 試算表。留空則只存在這台裝置。</p>
       <div class="meta"><label class="f" for="cf-url">網址<input type="text" id="cf-url" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="f" for="cf-key">通關碼<input type="text" id="cf-key"></label></div>
@@ -821,6 +822,13 @@ $('#blank').addEventListener('click',()=>{if(EMB&&dl)return give(`${P0.s}_${F0.t
   blankMode=true;show('prev');$('#paper').innerHTML=sheet(P0,F0,{d:{}});fit()});
 
 /* ---------- boot ---------- */
+/* 自動更新：網站換新版時，同事的手機會自己載入新版 */
+const VER='1212-01';
+async function checkVer(){if(!/^https?:/.test(location.protocol)||view==='edit'||view==='prev'||dirty)return;
+  try{const t=await (await fetch(location.pathname+location.search,{cache:'reload'})).text();const m=t.match(/const VER='([^']+)'/);
+    if(m&&m[1]!==VER){toast('有新版本，更新中…');setTimeout(()=>location.reload(),600)}}catch(e){}}
+$('#ver').textContent='版本 '+VER;setTimeout(checkVer,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60000);
+
 function note(){const n=$('#note');const pend=GAS?localRecs.length:0;
   if(GAS){n.textContent=gasOK?(pend?`雲端已連線。這支手機還有 ${pend} 份沒上傳，連上網路後會自動上傳。`:''):`目前連不上雲端${pend?`，這支手機有 ${pend} 份等待上傳`:''}。有網路後按「重新整理」。`;$('#bk').hidden=true;$('#sync').hidden=false;return}
   n.textContent=online?'':EMB?'目前資料只存在這台裝置，同事看不到。用 Claude 帳號登入並取得這個頁面的編輯權限後，就會改存到雲端共用。':'不用登入：資料和照片存在這支手機的瀏覽器裡。要交給同事或主管，請用「預覽／列印」存成 PDF，或用下方「匯出備份」傳檔案。';
