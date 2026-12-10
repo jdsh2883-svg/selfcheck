@@ -592,7 +592,7 @@ const mineOnly=()=>!EMB&&ME&&$('#mine').checked;
 const myEmp=()=>String(LS.get('sc-emp','')||'').trim().toUpperCase();
 const canDel=r=>ADMIN||(ME&&r.by===ME.code)||(!!myEmp()&&String(r.d?.emp||'').toUpperCase()===myEmp());
 const isMine=r=>{const e=myEmp();return e?String(r.d?.emp||'').trim().toUpperCase()===e:r.by===ME.code};
-function listFor(p,f,all){return recs.filter(r=>r.p===p.id&&r.f===f.id&&(all||!mineOnly()||isMine(r))).sort((a,b)=>(b.updated||0)-(a.updated||0))}
+function listFor(p,f,all,withDel){return recs.filter(r=>r.p===p.id&&r.f===f.id&&(withDel||!r.deleted)&&(all||!mineOnly()||isMine(r))).sort((a,b)=>(b.updated||0)-(a.updated||0))}
 /* ---------- Google 試算表雲端（不用登入版） ---------- */
 const CLOUD_DEFAULT={url:'https://script.google.com/macros/s/AKfycbymZwN_Guwacavb6Cr5sHMNyMTCXPxncq-r1QCDnPipf4CodEf-ea6wK2_Xd1MfwaKDDg/exec',key:'12952572'};
 let GAS=null;{const c0=LS.get('sc-cloud',null);const c=c0&&c0.url?c0:CLOUD_DEFAULT;if(!EMB&&c&&/^https:\/\/script\.google(usercontent)?\.com\//.test(c.url||''))GAS={url:c.url,key:c.key||''}}
@@ -624,14 +624,14 @@ async function gasLoad(quiet){if(!GAS)return;try{const items=await gasList();gas
   catch(e){gasOK=false;merge();note();if(!quiet)toast('連不上雲端，資料會先存在手機')}}
 async function saveRec(r){const b0=r.updated||0;r.updated=Date.now();if(!r.created)r.created=r.updated;if(uid){if(!r.by)r.by=uid;r.eb=uid}
   if(!EMB&&ME){if(!r.by){r.by=ME.code;r.byN=ME.name}r.eb=ME.code;r.ebN=ME.name}
-  const body=JSON.parse(JSON.stringify({p:r.p,f:r.f,d:r.d,x:r.x||[],ph:r.ph||{},by:r.by||null,eb:r.eb||null,byN:r.byN||null,ebN:r.ebN||null,copy:r.copy||null,created:r.created,updated:r.updated}));
+  const body=JSON.parse(JSON.stringify({p:r.p,f:r.f,d:r.d,x:r.x||[],ph:r.ph||{},by:r.by||null,eb:r.eb||null,byN:r.byN||null,ebN:r.ebN||null,copy:r.copy||null,deleted:r.deleted||null,delBy:r.delBy||null,created:r.created,updated:r.updated}));
   if(online){const ref=r.id?db.collection('records').doc(r.id):db.collection('records').doc();r.id=ref.id;await ref.set(body);return}
   if(!r.id)r.id='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(GAS){try{const v=await gasPut({...body,id:r.id,_b:r._b??b0});if(v._moved){delete v._moved;r.id=v.id;r.copy=1;toast2='這份剛剛被別人改過，你的版本已另存一份，不會互相蓋掉'}r._b=r.updated;r.ph=v.ph;await ldel(r.id);const i=cloudRecs.findIndex(x=>x.id===v.id);if(i<0)cloudRecs.push(v);else cloudRecs[i]=v;gasOK=true;merge();return 'cloud'}
     catch(e){if(r._b==null)r._b=b0;await lput({...body,id:r.id,_b:r._b});merge();return 'pending'}}
   await lput({...body,id:r.id});recs=localRecs}
 let toast2='';
-async function delRec(r){if(!r.id)return;if(online){await db.collection('records').doc(r.id).delete();return}
+async function delRec(r){if(!r.id)return;if(GAS&&!r.deleted){r.deleted=Date.now();r.delBy=[myEmp(),r.d?.sa].filter(Boolean).join(' ')||'';await saveRec(r);return 'soft'}if(online){await db.collection('records').doc(r.id).delete();return}
   if(GAS){if(!String(r.id).startsWith('L')||cloudRecs.some(x=>x.id===r.id))await gas('del',{id:r.id});cloudRecs=cloudRecs.filter(x=>x.id!==r.id);await ldel(r.id);merge();return}
   await ldel(r.id);recs=localRecs}
 
@@ -639,29 +639,29 @@ async function delRec(r){if(!r.id)return;if(online){await db.collection('records
 const selP=$('#sel-p');
 function selects(){if(!PROJ.includes(P0)){P0=PROJ.find(x=>x.id===P0.id)||PROJ[0];F0=P0.forms.find(x=>x.id===F0.id)||P0.forms[0]}
   selP.innerHTML=PROJ.map(x=>`<option value="${x.id}">${esc(x.full)}</option>`).join('')+'<option value="__new">＋ 新增工程…</option>';selP.value=P0.id;$('#delp').hidden=!P0.custom||!ADMIN;
-  const L=recs.filter(r=>r.p===P0.id&&(!mineOnly()||isMine(r))),ng=L.filter(r=>tally(r).ng).length;
+  const L=recs.filter(r=>r.p===P0.id&&!r.deleted&&(!mineOnly()||isMine(r))),ng=L.filter(r=>tally(r).ng).length;
   $('#pc').innerHTML=`<span><b>${P0.forms.length}</b> 張表</span><span><b>${L.length}</b> 份紀錄</span>${ng?`<span><b>${ng}</b> 份有缺失</span>`:''}`}
 function renderForms(){$('#fm-title').textContent=`${P0.full}　自主檢查表（${P0.forms.length}）`;
   $('#fm-sub').textContent='點「填表」新增一份檢查；點表名看這張表已存的紀錄。';
   $('#ftab').innerHTML=`<div class="fr hd"><span>表號</span><span>檢查表</span><span>位置</span><span>日期</span><span>狀態</span><span></span></div>`+P0.forms.map(f=>{
-    const L=listFor(P0,f),r=L[0],t=r?tally(r):null;const cls=!r?'':t.ng?'ng':'ok';
+    const L=listFor(P0,f),LA=ADMIN?listFor(P0,f,false,true):L,r=L[0],t=r?tally(r):null;const nd=LA.length-L.length;const cls=!r?'':t.ng?'ng':'ok';
     const st=!r?'未填':t.ng?`╳ 缺失 ${t.ng} 項`:`已填 ${t.done}/${t.n}`;
     return `<div class="fr"><span class="fno">${esc(f.t)}${f.no?' · '+esc(f.no):''}</span><button type="button" class="nm" data-open="${f.id}">${esc(f.n)}</button>
     <span class="lc${r?'':' em'}">${r?esc(r.d?.loc||'未填位置'):'—'}</span><span class="dt${r?'':' em'}">${r?esc(r.d?.date||'—'):'—'}</span>
     <span class="sx ${cls}"><i></i>${esc(st)}${L.length>1?`（${L.length} 份）`:''}</span>
-    <span class="go">${L.length?`<button type="button" data-open="${f.id}">紀錄</button>`:''}<button type="button" class="pri" data-fill="${f.id}">✎ 填表</button></span></div>`}).join('')}
+    <span class="go">${LA.length?`<button type="button" data-open="${f.id}">紀錄${nd?`（🗑${nd}）`:''}</button>`:''}<button type="button" class="pri" data-fill="${f.id}">✎ 填表</button></span></div>`}).join('')}
 $('#ftab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=P0.forms.find(x=>x.id===(b.dataset.open||b.dataset.fill));if(!f)return;
   F0=f;LS.set('sc-at',[P0.id,F0.id]);if(b.dataset.fill)newRec();else show('list')});
 $('#to-forms').addEventListener('click',()=>show('forms'));
 const tally=r=>{const c={ok:0,ng:0,na:0},R=items(r);R.forEach((x,i)=>{const v=r.d?.['r'+i];if(v)c[v]++});return {...c,n:R.length,done:c.ok+c.ng+c.na}};
 async function renderList(){
   $('#l-title').textContent=`${F0.t} ${F0.ti}`;$('#l-sub').textContent=`${F0.proj||P0.full}　編號 ${F0.no||'—'}　共 ${F0.rows.length} 項`;
-  const L=listFor(P0,F0);const ul=$('#recs');
+  const L=listFor(P0,F0,false,ADMIN).sort((a,b)=>(a.deleted?1:0)-(b.deleted?1:0));const ul=$('#recs');
   if(!L.length){ul.innerHTML=`<li class="empty">${mineOnly()&&listFor(P0,F0,1).length?'你還沒有填過這張表。取消勾選「只看我填的」可以看全部人的紀錄。':'這張表還沒有檢查紀錄。按「新增一份檢查」開始填寫。'}</li>`;return}
   const ids=[...new Set(L.flatMap(r=>[r.eb||r.by]).filter(Boolean))];
   if(user&&ids.length){try{names=await user.profiles(ids)}catch(e){}}
   ul.innerHTML=L.map(r=>{const t=tally(r),pn=(r.ph?Object.values(r.ph).flat().length:0),who=r.eb||r.by;if(!EMB){const nm=[r.d?.emp,r.d?.sa||r.d?.ct].filter(Boolean).join(' ');names[who]={name:nm}}
-    return `<li><a href="#" data-id="${esc(r.id)}"><b>${esc(r.d?.date||'未填日期')}　${esc(r.d?.loc||'未填位置')}</b><span class="who">${esc((who&&names[who]?.name)||'')}${who&&names[who]?.name?' · ':''}更新 ${esc(when(r.updated))}${r._pend?' · 尚未上傳':''}${r.copy?' · 另存副本':''}${pn?` · 照片 ${pn} 張`:''}</span>
+    return `<li${r.deleted?' style="opacity:.6"':''}><a href="#" data-id="${esc(r.id)}"><b>${esc(r.d?.date||'未填日期')}　${esc(r.d?.loc||'未填位置')}</b><span class="who">${esc((who&&names[who]?.name)||'')}${who&&names[who]?.name?' · ':''}更新 ${esc(when(r.updated))}${r._pend?' · 尚未上傳':''}${r.copy?' · 另存副本':''}${r.deleted?` · <b style="color:var(--ng)">🗑 已刪除</b>（${esc(r.delBy||'')} ${esc(when(r.deleted))}）`:''}${pn?` · 照片 ${pn} 張`:''}</span>
     <span class="tl">${t.ng?`<span style="color:var(--ng)">╳ ${t.ng} 缺失</span><br>`:''}已填 ${t.done}/${t.n}</span></a></li>`}).join('')}
 
 /* ---------- editor ---------- */
@@ -685,7 +685,7 @@ function sigBox(k,label){return `<div class="f">${label}<input type="text" data-
   <div class="row"><span style="font-size:13px">在框內手寫簽名</span><button type="button" data-sigclr="${k}" style="min-height:34px;padding:2px 10px">清除簽名</button></div></div>`}
 function renderEdit(){const d=rec.d,f=F0;
   const flows=['施工前','施工中檢查','施工完成檢查'];
-  $('#ed').innerHTML=`<div class="mh"><h2 style="margin:0">${esc(f.t)} ${esc(f.ti)}</h2><button type="button" class="x" id="back" aria-label="關閉">✕</button></div><p class="sub">${esc(f.proj||P0.full)}　編號 ${esc(f.no||'—')}${rec.id?'':'　（新的一份，尚未儲存）'}</p>${!EMB&&rec.by&&ME&&rec.by!==ME.code?`<p class="note" style="margin:0 0 10px">這份是別人填的${rec.d?.emp||rec.d?.sa?`（${esc([rec.d.emp,rec.d.sa].filter(Boolean).join(' '))}）`:''}。可以看和列印；修改後儲存也不會蓋掉別人同時的修改。</p>`:''}
+  $('#ed').innerHTML=`<div class="mh"><h2 style="margin:0">${esc(f.t)} ${esc(f.ti)}</h2><button type="button" class="x" id="back" aria-label="關閉">✕</button></div><p class="sub">${esc(f.proj||P0.full)}　編號 ${esc(f.no||'—')}${rec.id?'':'　（新的一份，尚未儲存）'}</p>${rec.deleted?`<p class="note" style="margin:0 0 10px;color:var(--ng)">🗑 這份已被刪除（${esc(rec.delBy||'')} ${esc(when(rec.deleted))}）。拉到最下面可以「還原」或「永久刪除」。</p>`:''}${!EMB&&rec.by&&ME&&rec.by!==ME.code?`<p class="note" style="margin:0 0 10px">這份是別人填的${rec.d?.emp||rec.d?.sa?`（${esc([rec.d.emp,rec.d.sa].filter(Boolean).join(' '))}）`:''}。可以看和列印；修改後儲存也不會蓋掉別人同時的修改。</p>`:''}
   <div class="card"><div class="meta">
     ${EMB?'':`<label class="f" for="e-emp">填表人員工編號（可不填）<input type="text" id="e-emp" data-k="emp" value="${esc(d.emp)}" placeholder="填了之後可以只看自己填的"></label>`}
     <label class="f" for="e-ct">承攬廠商<input type="text" id="e-ct" data-k="ct" value="${esc(d.ct)}" placeholder="印在照片紀錄表最上方"></label>
@@ -703,7 +703,7 @@ function renderEdit(){const d=rec.d,f=F0;
     <div style="margin-top:10px">${sigBox('gfx','複查人員簽名')}</div></div>
   <div class="card"><b>備註</b><ol class="notes">${f.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>
   <div class="card meta">${sigBox('gsa','工地主任（工地負責人）')}${sigBox('gsb','現場工程師（檢查人員）')}</div>
-  <div class="row" style="justify-content:flex-end"><button type="button" id="clear">清空重填</button>${rec.id&&canDel(rec)?`<button type="button" class="dan" id="del">刪除這份檢查表</button>`:''}</div>`;
+  <div class="row" style="justify-content:flex-end"><button type="button" id="clear">清空重填</button>${rec.deleted&&ADMIN?`<button type="button" class="pri" id="undel">還原這份</button><button type="button" class="dan" id="del">永久刪除</button>`:rec.id&&canDel(rec)?`<button type="button" class="dan" id="del">刪除這份檢查表</button>`:''}</div>`;
   initSigs();stat()}
 function stat(){if(!rec)return;const t=tally(rec);$('#st').innerHTML=`已填 <b>${t.done}/${t.n}</b>${t.ng?`　<span style="color:var(--ng)">╳ ${t.ng}</span>`:''}${dirty?'　<b style="color:var(--ng)">未儲存</b>':''}`}
 function touch(){dirty=true;stat();LS.set('sc-draft',{p:P0.id,f:F0.id,rec})}
@@ -764,8 +764,9 @@ ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='back'){goBack();return}
   if(b.id==='clear'){if(b.dataset.arm){rec.d={date:rec.d.date||today(),ct:rec.d.ct||CT_DEFAULT};rec.ph={};rec.x=[];touch();renderEdit();toast('已清空，按儲存才會生效');return}
     b.dataset.arm=1;b.textContent='再按一次確認清空';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='清空重填'}},3000);return}
-  if(b.id==='del'){if(b.dataset.arm){try{await delRec(rec);dirty=false;LS.set('sc-draft',null);toast('已刪除');show(base==='list'&&!listFor(P0,F0).length?'forms':base)}catch(err){toast('刪除失敗，可能沒有權限')}return}
-    b.dataset.arm=1;b.textContent='再按一次確認刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='刪除這份檢查表'}},3000)}});
+  if(b.id==='undel'){try{delete rec.deleted;delete rec.delBy;await saveRec(rec);dirty=false;toast('已還原');renderEdit()}catch(err){toast('還原失敗')}return}
+  if(b.id==='del'){if(b.dataset.arm){try{const how=await delRec(rec);dirty=false;LS.set('sc-draft',null);toast(how==='soft'&&ADMIN?'已刪除（可在紀錄清單找到並還原）':'已刪除');show(base==='list'&&!listFor(P0,F0,false,ADMIN).length?'forms':base)}catch(err){toast('刪除失敗，可能沒有權限')}return}
+    const t0=b.textContent;b.dataset.arm=1;b.textContent='再按一次確認'+(rec.deleted?'永久刪除':'刪除');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t0}},3000)}});
 async function doSave(){const b=$('#b-save');let ok=false;b.disabled=true;b.textContent='儲存中…';if(GAS&&Object.values(rec.ph||{}).flat().some(x=>String(x.url).startsWith('data:')))b.textContent='上傳照片中…';
   try{if(!EMB&&rec.d.emp!=null){rec.d.emp=String(rec.d.emp).trim().toUpperCase();LS.set('sc-emp',rec.d.emp)}const how=await saveRec(rec);dirty=false;LS.set('sc-draft',null);stat();toast(toast2||(how==='cloud'?'已儲存到雲端，內勤看得到':how==='pending'?'沒有網路，已先存在手機，連上網路會自動上傳':online?'已儲存，同事都看得到':'已儲存在這台裝置'));toast2='';ok=true;{const cb=$('#clear');if(cb&&!$('#del')&&rec.id&&canDel(rec))cb.insertAdjacentHTML('afterend','<button type="button" class="dan" id="del">刪除這份檢查表</button>')}if(!online)merge();selects();if(base==='list')renderList();else renderForms()}
   catch(err){toast(err?.code==='quota_exceeded'?'儲存失敗：資料空間已滿':'儲存失敗，可能沒有填寫權限');}
