@@ -818,7 +818,7 @@ $('#sync').addEventListener('click',()=>{toast('更新中…');gasLoad()});
 addEventListener('online',()=>{if(GAS)gasLoad(true)});
 document.addEventListener('visibilitychange',()=>{if(GAS&&!document.hidden&&(view==='forms'||view==='list'))gasLoad(true)});
 setInterval(()=>{if(GAS&&!document.hidden&&(view==='forms'||view==='list'))gasLoad(true)},60000);
-if(!EMB){const c=LS.get('sc-cloud',null)||{};$('#cf').hidden=false;$('#cf-url').value=c.url||CLOUD_DEFAULT.url;$('#cf-key').value=c.key||CLOUD_DEFAULT.key;
+if(!EMB&&(!CLOUD_DEFAULT.url||/[?&]admin\b/.test(location.search))){const c=LS.get('sc-cloud',null)||{};$('#cf').hidden=false;$('#cf-url').value=c.url||'';$('#cf-key').value='';
   $('#cf-save').addEventListener('click',()=>{const url=$('#cf-url').value.trim(),key=$('#cf-key').value.trim();if(url&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){toast('網址要以 https://script.google.com/ 開頭');return}LS.set('sc-cloud',url?{url,key}:{url:'',key:''});toast('已儲存設定，重新載入中…');setTimeout(()=>location.reload(),600)})}
 IDB.open().then(()=>IDB.all()).then(async L=>{const old=LS.get('sc-recs',[])||[];for(const v of old)if(!L.find(x=>x.id===v.id)){await IDB.put(v);L.push(v)}if(old.length)LS.set('sc-recs',null);
   localRecs=L;if(!online){merge();show(view)}if(GAS)gasLoad();}).catch(()=>{localRecs=LS.get('sc-recs',[])||[];if(!online){merge();show(view)}if(GAS)gasLoad()});
