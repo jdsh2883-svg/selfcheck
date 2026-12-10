@@ -656,6 +656,8 @@ function std(text,i,d){let b=0;return text.split('\n').map(line=>{
   let h=esc(line).replace(/_{3,}/g,()=>{const k=`r${i}b${b++}`;return `<input type="text" class="blank" data-k="${k}" value="${esc(d[k])}" aria-label="填寫數值">`});
   if(h.includes('□')){const ps=h.split('□');h=ps[0]+ps.slice(1).map(s=>{const k=`r${i}c${b++}`;return `<label><input type="checkbox" data-k="${k}" ${d[k]?'checked':''}>${s}</label>`}).join('')}
   return `<div>${h}</div>`}).join('')}
+const camBtns=i=>`<label class="cam">📷 拍照<input type="file" accept="image/*" capture="environment" data-cam="${i}"></label><label class="cam">🖼 選相簿照片<input type="file" accept="image/*" multiple data-cam="${i}"></label>`;
+const CT_DEFAULT='嘉大興營造股份有限公司';
 function photos(i){return (rec.ph?.[i]||[]).map((a,j)=>`<div class="pr"><figure><img src="${esc(a.url)}" alt="施工照片" loading="lazy"><button type="button" data-delph="${i}:${j}" aria-label="移除照片">×</button></figure></div>`).join('')}
 function itemCard(i,[ph,g,it,sd],custom){const d=rec.d,v=d['r'+i]||'';
   return `<div class="card it ${v}" id="it${i}"><div class="ih"><div><small>${esc(ph)}${g?'｜'+esc(g):''}</small>
@@ -663,7 +665,7 @@ function itemCard(i,[ph,g,it,sd],custom){const d=rec.d,v=d['r'+i]||'';
   <div class="seg" role="group" aria-label="檢查結果">${[['ok','○','合格'],['ng','╳','缺失'],['na','／','無此項目']].map(([k,s,t])=>`<button type="button" data-r="${i}" data-v="${k}" aria-label="${t}" title="${t}" aria-pressed="${v===k}">${s}</button>`).join('')}</div></div>
   ${custom?`<input type="text" data-xk="${custom-1}:sd" value="${esc(rec.x[custom-1].sd)}" placeholder="管理標準" aria-label="自訂管理標準" style="margin-top:6px">`:`<div class="std">${std(sd,i,d)}</div>`}
   <textarea rows="1" data-k="r${i}x" placeholder="實際檢查情形（敘述檢查值）" aria-label="實際檢查情形" style="margin-top:6px">${esc(d['r'+i+'x'])}</textarea>
-  <div class="ph" id="ph${i}">${photos(i)}${canPhoto()?`<label class="cam">📷 拍照／上傳<input type="file" accept="image/*" capture="environment" multiple data-cam="${i}"></label>`:''}</div>
+  <div class="ph" id="ph${i}">${photos(i)}${canPhoto()?`${camBtns(i)}`:''}</div>
   ${custom?`<button type="button" class="dan" data-delx="${custom-1}" style="margin-top:8px">移除此列</button>`:''}</div>`}
 function sigBox(k,label){return `<div class="f">${label}<input type="text" data-k="${k.replace('g','s')}" value="${esc(rec.d[k.replace('g','s')])}" placeholder="姓名">
   <canvas class="sg" data-sig="${k}" width="600" height="160" style="width:100%;height:110px;border:1px dashed var(--line);border-radius:6px;background:#fff;touch-action:none" aria-label="${label}手寫簽名"></canvas>
@@ -716,7 +718,7 @@ function show(v){view=v;const m=v==='edit'||v==='prev';const was=base;if(!m)base
   selects();if(base==='list')renderList();else renderForms();
   if(m)$('#v-'+v).scrollTop=0;else if(was!==base)window.scrollTo(0,0)}
 function openRec(r){rec=JSON.parse(JSON.stringify(r));if(rec._b==null)rec._b=rec.updated||0;delete rec._pend;rec.d=rec.d||{};rec.ph=rec.ph||{};rec.x=rec.x||[];dirty=false;renderEdit();show('edit')}
-function newRec(){const e=EMB?'':myEmp();openRec({p:P0.id,f:F0.id,d:{date:today(),...(e?{emp:e}:{})},ph:{},x:[]});dirty=true;stat()}
+function newRec(){const e=EMB?'':myEmp();openRec({p:P0.id,f:F0.id,d:{date:today(),ct:CT_DEFAULT,...(e?{emp:e}:{})},ph:{},x:[]});dirty=true;stat()}
 let leaveArm=0;
 function leave(go){if(view==='edit'&&dirty&&Date.now()-leaveArm>4000){leaveArm=Date.now();toast('尚未儲存，再按一次就放棄修改');return false}
   leaveArm=0;dirty=false;LS.set('sc-draft',null);go();return true}
@@ -734,12 +736,12 @@ ed.addEventListener('change',async e=>{const el=e.target;if(el.dataset.cam==null
   for(const file of files){toast('照片處理中…');try{const b=await shrink(file);let a;
     if(assets&&online)a=await assets.upload(b);else{const url=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(b)});a={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),url};}
     const fd=new Date(file.lastModified||Date.now());(rec.ph[i]=rec.ph[i]||[]).push({id:a.id,url:a.url,date:`${fd.getFullYear()}-${String(fd.getMonth()+1).padStart(2,'0')}-${String(fd.getDate()).padStart(2,'0')}`});
-    $('#ph'+i).innerHTML=photos(i)+`<label class="cam">📷 拍照／上傳<input type="file" accept="image/*" capture="environment" multiple data-cam="${i}"></label>`;touch();toast('照片已加入，記得按儲存')}
+    $('#ph'+i).innerHTML=photos(i)+`${camBtns(i)}`;touch();toast('照片已加入，記得按儲存')}
     catch(err){toast('照片上傳失敗'+(err?.code==='quota_exceeded'?'：空間已滿':''))}}});
 ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.r!=null){const k='r'+b.dataset.r;rec.d[k]=rec.d[k]===b.dataset.v?'':b.dataset.v;const card=$('#it'+b.dataset.r);card.className='card it '+(rec.d[k]||'');
     card.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===rec.d[k])));touch();return}
-  if(b.dataset.delph){const [i,j]=b.dataset.delph.split(':').map(Number);rec.ph[i].splice(j,1);$('#ph'+i).innerHTML=photos(i)+(canPhoto()?`<label class="cam">📷 拍照／上傳<input type="file" accept="image/*" capture="environment" multiple data-cam="${i}"></label>`:'');touch();return}
+  if(b.dataset.delph){const [i,j]=b.dataset.delph.split(':').map(Number);rec.ph[i].splice(j,1);$('#ph'+i).innerHTML=photos(i)+(canPhoto()?`${camBtns(i)}`:'');touch();return}
   if(b.dataset.sigclr){const k=b.dataset.sigclr,c=ed.querySelector(`canvas[data-sig="${k}"]`);c.getContext('2d').clearRect(0,0,c.width,c.height);delete rec.d[k];touch();return}
   if(b.dataset.delx!=null){const xi=+b.dataset.delx,base=F0.rows.length,n=rec.x.length;
     for(let i=base+xi;i<base+n-1;i++){for(const s of ['','x'])rec.d['r'+i+s]=rec.d['r'+(i+1)+s];rec.ph[i]=rec.ph[i+1]}
@@ -747,7 +749,7 @@ ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='addx'){rec.x.push({it:'',sd:''});touch();renderEdit();const last=$('#it'+(items(rec).length-1));last?.scrollIntoView({block:'center'});last?.querySelector('input')?.focus();return}
   if(b.id==='allok'){let n=0;items(rec).forEach((x,i)=>{if(!rec.d['r'+i]){rec.d['r'+i]='ok';n++}});touch();renderEdit();toast(n?`已將 ${n} 項設為合格`:'沒有未填項目');return}
   if(b.id==='back'){leave(()=>show(base));return}
-  if(b.id==='clear'){if(b.dataset.arm){rec.d={date:rec.d.date||today()};rec.ph={};rec.x=[];touch();renderEdit();toast('已清空，按儲存才會生效');return}
+  if(b.id==='clear'){if(b.dataset.arm){rec.d={date:rec.d.date||today(),ct:rec.d.ct||CT_DEFAULT};rec.ph={};rec.x=[];touch();renderEdit();toast('已清空，按儲存才會生效');return}
     b.dataset.arm=1;b.textContent='再按一次確認清空';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='清空重填'}},3000);return}
   if(b.id==='del'){if(b.dataset.arm){try{await delRec(rec);dirty=false;LS.set('sc-draft',null);toast('已刪除');show(base==='list'&&!listFor(P0,F0).length?'forms':base)}catch(err){toast('刪除失敗，可能沒有權限')}return}
     b.dataset.arm=1;b.textContent='再按一次確認刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='刪除這份檢查表'}},3000)}});
