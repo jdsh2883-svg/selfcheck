@@ -64,7 +64,7 @@ textarea{resize:vertical}
 .it.ok{border-left-color:var(--ok)}.it.ng{border-left-color:var(--ng)}.it.na{border-left-color:var(--na)}
 .ih{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 .ih small{display:block;color:var(--mute);font-size:13px}
-.ih h3{margin:0;font-size:17px;line-height:1.35}
+.ih h3{margin:0;font-size:17px;line-height:1.35;white-space:pre-line}
 .std{font-size:15px;margin:6px 0 8px;color:var(--ink)}
 .std div+div{margin-top:3px}
 .std label{cursor:pointer}
@@ -498,7 +498,94 @@ const XD=[
 ['施工後','保護清潔','設施外觀','無掉漆、刮傷、撞傷'],
 ['施工後','保護清潔','設施功能','明亮'],
 ['施工後','保護清潔','環境清潔','施工後廢棄物清除']]}];
-const PROJ=[{id:'xd',s:'新店中央鄰里公園',full:P2,forms:XD},{id:'hk',s:'客家文化園區',full:P,forms:HK}];
+
+const P3='114年度桃園市政府養護工程處轄管公園遊具及體健設施修繕工程(開口契約)';
+const N4=['檢查標準及實際檢查情形應具體明確（例：磚砌完成後須不透光）或量化尺寸（例：磚縫7mm~10mm）。',N1[1],N2[2],N2[3]];
+const SG1=['工地主任 (工地負責人)','現場工程師簽名（檢查人員）'],SG2=['工地負責人簽名','現場施工人員簽名（檢查人員）'];
+const TY=[
+{id:'eg1',no:'EG',t:'表6-2',n:'模板工程（施工前）',ti:'模板工程自主檢查表',sub:'模板工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工前','模板組立位置','依放樣基準線'],
+['施工前','模板底層','整平與清潔']]},
+{id:'eg2',no:'EG',t:'表6-3',n:'模板工程（施工中）',ti:'模板工程自主檢查表',sub:'模板工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工中','模板組立平直度','目視'],
+['施工中','各項預埋物已完成裝配固定','封模前確認預埋物'],
+['施工中','模板保護層','依圖面保護層厚度'],
+['施工中','模板支撐材料穩定性、垂直度、平整度','無鬆動'],
+['施工中','支撐地面平整度、堅硬度','無沉陷之虞'],
+['施工中','斜撐支柱按規定施工及裝設止滑板','無鬆動'],
+['施工中','模板灌漿前濕潤','均勻濕潤'],
+['施工中','模板間隙','無縫隙']]},
+{id:'eg3',no:'EG',t:'表6-4',n:'模板工程（施工後）',ti:'模板工程自主檢查表',sub:'模板工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工後','完成後模板面清潔','清潔無雜物']]},
+{id:'eh',no:'EH',t:'表6-5',n:'鋼筋及焊接鋼線網工程',ti:'鋼筋及焊接鋼線網工程自主檢查表',sub:'鋼筋及焊接鋼線網',fx:F2,notes:N4,sg:SG2,rows:[
+['施工前','出廠證明','須有出廠證明文件'],
+['施工前','無輻射汙染證明','須有無輻射汙染證明文件'],
+['施工前','材料進場','核對材質送審核定資料'],
+['施工前','鏽蝕、浮鏽、油汙檢查','不得有污損'],
+['施工前','鋼筋堆放應有覆蓋及墊高措施','鋼筋應以木料或其他材料墊高、堆置期間帆布覆蓋'],
+['施工中','主筋號數及間距','依圖說規定'],
+['施工中','箍筋號數、間距、彎鈎型式','彎鉤型式依圖說規定'],
+['施工中','繫筋號數、間距、彎鈎型式','彎鉤型式依圖說規定'],
+['施工中','保護層厚度','土壤接觸面\n板厚≦22.5cm≧5cm\n板厚≧22.5cm≧7.5cm'],
+['施工中','鋼線網直徑、尺寸及搭接長度','D=6.00mm，20*20cm\n或依設計圖說規定'],
+['施工後','鋼筋組立狀態','鋼筋是否綁紮確實']]},
+{id:'ei',no:'EI',t:'表6-6',n:'植筋工程',ti:'植筋工程自主檢查表',sub:'植筋工程',fx:F2,notes:N4,sg:SG1,mi:true,rows:[
+['施工前','提送資料','廠牌是否與送審計畫書內容相符'],
+['施工前','材料規格配件','是否有出廠證明'],
+['施工前','藥劑廠牌','材料規格配件是否相符'],
+['施工前','拉拔強度試驗','施工前拉拔試驗'],
+['施工中','鑽孔','位置與數量是否正確'],
+['施工中','鑽孔','孔位與原結構體鋼筋衝突應廢孔並以無收縮水泥砂漿填充'],
+['施工中','鑽孔','孔徑須比植筋號數大一號'],
+['施工中','鑽孔','深度是否與送審計畫內容相符'],
+['施工中','鑽孔','孔內是否清潔完成'],
+['施工中','鋼筋','鋼筋號數是否使用正確'],
+['施工中','鋼筋','植筋後鋼筋長度是否足夠'],
+['施工後','植筋劑','是否滿溢']]},
+{id:'ej',no:'EJ',t:'表6-7',n:'混凝土工程',ti:'混凝土工程自主檢查表',sub:'混凝土工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工前','澆置面、模板內部清潔狀況','木片、木屑殘留垃圾雜物是否清除'],
+['施工前','模板之濕潤狀況','是否濕潤'],
+['施工中','倒料高度','一公尺內'],
+['施工中','震動器使用','每處3～5秒'],
+['施工中','混凝土運送時程','自出廠至澆置完成不得超過90分鐘'],
+['施工中','澆置現場坍度試驗','標準值：依送審配比'],
+['施工中','試體取樣與送驗','每次/每100m3一組\n超過100m2增一組'],
+['施工中','水溶性氯離子之含量','<0.15 kg/m³'],
+['施工中','抗壓強度試驗\n(28天抗壓強度)','□350kgf/cm2\n□280kgf/cm2\n□210kgf/cm2\n□140kgf/cm2'],
+['施工後','施工區圍設','設交維等設施'],
+['施工後','混凝土養護','每日澆水'],
+['施工後','完成澆築後之混凝土面','無蜂窩、冷縫、龜裂等現象']]},
+{id:'ek',no:'EK',t:'表6-8',n:'橡膠地墊工程',ti:'橡膠地墊工程自主檢查表',sub:'橡膠地墊工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工前','放樣位置','依會勘紀錄'],
+['施工前','施作 材料/零件 是否正確','1.依施工圖厚度\n2.依圖說樣式\n3.業主選色\n4.檢附出廠報告並應符合\n  CNS12643。'],
+['施工中','地坪準備工作','1.是否清除乾淨、穩固\n2.洩水坡度'],
+['施工中','鋪設安全地墊','1.鋪貼面是否有放樣\n2.材料平坦無高低不平'],
+['施工中','彈性地墊檢視黏貼','1.是否有牢固\n2.間隙調整對齊'],
+['施工中','彈性地墊收邊','是否有牢固及整齊'],
+['施工後','外觀完整性','完工後外觀是否正常完整無缺損'],
+['施工後','環境復原','施工完成後，立即清理完成'],
+['施工後','完成面養護','依合約圖說規範，新設基地應待24~72小時以上之硬化養生']]},
+{id:'el',no:'EL',t:'表6-9',n:'遊具設施工程',ti:'遊具設施工程自主檢查表',sub:'遊具設施工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工前','放樣位置','依會勘紀錄'],
+['施工前','遊具器材進場','檢附出廠報告併應符合CNS12642。'],
+['施工中','埋設膨脹螺絲','確認埋設膨脹螺絲尺寸'],
+['施工中','立柱是否有水平','利用水平尺'],
+['施工中','基礎是否牢固','有牢固'],
+['施工中','遊具設施器材組裝組立','使用是否功能正常'],
+['施工中','各項構件是否有牢固固定','有牢固'],
+['施工後','外觀完整性','完工後外觀是否正常完整無缺損'],
+['施工後','環境復原','施工完成後，立即清理完成']]},
+{id:'et',no:'ET',t:'表6-10',n:'體健設施工程',ti:'體健設施工程施工自主檢查表',sub:'體健設施工程',fx:F2,notes:N4,sg:SG1,rows:[
+['施工前','放樣位置','依會勘紀錄'],
+['施工前','施作 材料/零件 是否正確','依契約圖說規定體健設施項目'],
+['施工中','既有設施拆除','是否拆除乾淨'],
+['施工中','立柱是否有水平','利用水平尺'],
+['施工中','基礎是否牢固','有牢固'],
+['施工中','體健設施器材組裝組立','使用是否功能正常'],
+['施工中','各項構件是否有牢固固定','是否有牢固'],
+['施工後','外觀完整性','完工後外觀是否正常完整無缺損'],
+['施工後','環境復原','施工完成後，立即清理完成']]}];
+const PROJ=[{id:'ty',s:'桃園公園遊具體健修繕',full:P3,forms:TY},{id:'xd',s:'新店中央鄰里公園',full:P2,forms:XD},{id:'hk',s:'客家文化園區',full:P,forms:HK}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const row=r=>r.length===4?r:[r[0],'',r[1],r[2]];
@@ -535,8 +622,8 @@ function sheet(p,f,r){const d=r.d||{};
   const span=(i,c)=>{const same=(a,b)=>R[a][c]===R[b][c]&&(c===0||R[a][0]===R[b][0]);if(i>0&&same(i-1,i))return 0;let n=1;while(i+n<R.length&&same(i+n,i))n++;return n};
   const std=(t,i)=>{let b=0;return t.split('\n').map(line=>{let h=esc(line).replace(/_{3,}/g,()=>tx(`r${i}b${b++}`,'blank'));
     if(h.includes('□')){const ps=h.split('□');h=ps[0]+ps.slice(1).map(s=>cb(`r${i}c${b++}`,s)).join('')}return `<div>${h}</div>`}).join('')};
-  const body=R.map(([ph,g,it,sd],i)=>{const a=span(i,0),c=hasG?span(i,1):0;
-    return `<tr>${a?`<td class="pp" rowspan="${a}">${esc(ph)}</td>`:''}${hasG&&c?`<td class="gp" rowspan="${c}">${esc(g)}</td>`:''}<td class="ti">${esc(it)}</td><td>${std(sd,i)}</td><td>${esc(d['r'+i+'x'])}</td><td class="rs"><b class="${d['r'+i]||''}">${SYM[d['r'+i]]||''}</b></td></tr>`}).join('');
+  const body=R.map(([ph,g,it,sd],i)=>{const a=span(i,0),c=hasG?span(i,1):0,m=f.mi&&!hasG?span(i,2):1;
+    return `<tr>${a?`<td class="pp" rowspan="${a}">${esc(ph)}</td>`:''}${hasG&&c?`<td class="gp" rowspan="${c}">${esc(g)}</td>`:''}${m?`<td class="ti"${m>1?` rowspan="${m}"`:''}>${esc(it)}</td>`:''}<td>${std(sd,i)}</td><td>${esc(d['r'+i+'x'])}</td><td class="rs"><b class="${d['r'+i]||''}">${SYM[d['r'+i]]||''}</b></td></tr>`}).join('');
   const sig=k=>d[k]&&String(d[k]).startsWith('data:image/png')?`<img class="sgi" src="${esc(d[k])}" alt="">`:'';
   return `<h2>${esc(f.t)} ${esc(f.ti)}</h2><div class="no">編號：${esc(f.no)}</div>
   <table><colgroup><col style="width:25%"><col style="width:40%"><col style="width:11%"><col style="width:24%"></colgroup>
@@ -549,7 +636,7 @@ function sheet(p,f,r){const d=r.d||{};
   <table class="mt fx"><tr><td><p>缺失複查結果：</p><p>${cb('fx0','已完成改善'+(f.fx===F2?'':'（檢附改善前中後照片）'))}</p><p>${cb('fx1',esc(f.fx))}</p>
   <p>複查日期：${esc(ymd(d.fxd))}</p><p>複查人員職稱：${tx('fxt','inl')}　　　　簽名：${tx('fxs','inl')}${sig('gfx')}</p></td></tr>
   <tr><td>備註：<ol class="nt">${f.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></td></tr></table>
-  <div class="sig"><div>工地主任（工地負責人）：${tx('sa','inl')}${sig('gsa')}</div><div>現場工程師簽名（檢查人員）：${tx('sb','inl')}${sig('gsb')}</div></div>`}
+  <div class="sig"><div>${esc((f.sg||['工地主任（工地負責人）'])[0])}：${tx('sa','inl')}${sig('gsa')}</div><div>${esc((f.sg||[0,'現場工程師簽名（檢查人員）'])[1])}：${tx('sb','inl')}${sig('gsb')}</div></div>`}
 const ad=v=>{if(!v)return '';const [y,m,d]=String(v).split('-');return `${y-1911} 年 ${+m} 月 ${+d} 日`};
 const rd=v=>{if(!v)return '';const [y,m,d]=String(v).split('-');return `${y-1911}/${m}/${d}`};
 function stdPlain(text,i,d){let b=0;const L=text.split('\n').map(line=>{let h=esc(line).replace(/_{3,}/g,()=>{const v=d[`r${i}b${b++}`];return v?`<u>${esc(v)}</u>`:'＿＿'});
@@ -571,7 +658,7 @@ function photosPage(p,f,r,src){const R=items(r),d=r.d||{};
     <tr><td class="k">檢查情形</td><td><div class="sd">${note?esc(note).replace(/\n/g,'<br>'):'—'}</div></td></tr></table>`};
   const pages=[];for(let k=0;k<list.length;k+=3)pages.push(head+list.slice(k,k+3).map((o,n)=>cell(o,k+n)).join(''));
   return pages}
-const PCSS=`.paper h2,.pg h2{text-align:center;margin:0;font-size:17px;font-weight:400}.no{text-align:right;margin:2px 0 4px;font-size:13px}
+const PCSS=`td.ti{white-space:pre-line}.paper h2,.pg h2{text-align:center;margin:0;font-size:17px;font-weight:400}.no{text-align:right;margin:2px 0 4px;font-size:13px}
 .paper table,.pg table{width:100%;border-collapse:collapse;table-layout:fixed}.paper td,.paper th,.pg td,.pg th{border:1px solid #000;padding:3px 5px;vertical-align:middle;text-align:left}.mt{margin-top:-1px}
 .lb{text-align:center!important;font-weight:400;letter-spacing:.1em}th{font-weight:400;text-align:center!important}.pp{text-align:center!important;writing-mode:vertical-rl;letter-spacing:.3em}.gp{text-align:center!important}.rs{text-align:center!important}
 .rs b{font-size:20px}.rs b.ng{color:#c62a1e}.cb{margin-right:10px}.lb{white-space:nowrap}.sp3{display:table-cell}.sp3>*{display:inline-block;width:33%;margin:0}.blank{display:inline-block;min-width:3.5em;border-bottom:1px solid #000;text-align:center}.inl{display:inline-block;min-width:6em}
@@ -706,7 +793,7 @@ function renderEdit(){const d=rec.d,f=F0;
     <div class="meta"><label class="f" for="e-fxd">複查日期<input type="date" id="e-fxd" data-k="fxd" value="${esc(d.fxd)}"></label><label class="f" for="e-fxt">複查人員職稱<input type="text" id="e-fxt" data-k="fxt" value="${esc(d.fxt)}"></label></div>
     <div style="margin-top:10px">${sigBox('gfx','複查人員簽名')}</div></div>
   <div class="card"><b>備註</b><ol class="notes">${f.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>
-  <div class="card meta">${sigBox('gsa','工地主任（工地負責人）')}${sigBox('gsb','現場工程師（檢查人員）')}</div>
+  <div class="card meta">${sigBox('gsa',(f.sg||['工地主任（工地負責人）'])[0])}${sigBox('gsb',(f.sg||[0,'現場工程師（檢查人員）'])[1])}</div>
   <div class="row" style="justify-content:flex-end"><button type="button" id="clear">清空重填</button>${rec.deleted&&ADMIN?`<button type="button" class="pri" id="undel">還原這份</button><button type="button" class="dan" id="del">永久刪除</button>`:rec.id&&canDel(rec)?`<button type="button" class="dan" id="del">刪除這份檢查表</button>`:''}</div>`;
   initSigs();stat()}
 function stat(){if(!rec)return;const t=tally(rec);$('#st').innerHTML=`已填 <b>${t.done}/${t.n}</b>${t.ng?`　<span style="color:var(--ng)">╳ ${t.ng}</span>`:''}${dirty?'　<b style="color:var(--ng)">未儲存</b>':''}`}
@@ -826,7 +913,7 @@ $('#blank').addEventListener('click',()=>{if(EMB&&dl)return give(`${P0.s}_${F0.t
 
 /* ---------- boot ---------- */
 /* 自動更新：網站換新版時，同事的手機會自己載入新版 */
-const VER='1212-02';
+const VER='1212-03';
 async function checkVer(){if(!/^https?:/.test(location.protocol)||view==='edit'||view==='prev'||dirty)return;
   try{const t=await (await fetch(location.pathname+location.search,{cache:'reload'})).text();const m=t.match(/const VER='([^']+)'/);
     if(m&&m[1]!==VER){toast('有新版本，更新中…');setTimeout(()=>location.reload(),600)}}catch(e){}}
